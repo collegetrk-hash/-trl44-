@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добуш Берүүчү - Онлайн платформа для голосования</title>
+    <style>
+        /* ============ ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --primary-light: #4d9fff;
+            --primary-dark: #0052cc;
+            --accent: #00d9ff;
+            --bg-light: #f8f8ff;
+            --bg-white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #666666;
+            --border-color: #e8e8f0;
+            --shadow-sm: 0 2px 8px rgba(0, 102, 255, 0.08);
+            --shadow-md: 0 8px 24px rgba(0, 102, 255, 0.12);
+            --shadow-lg: 0 16px 48px rgba(0, 102, 255, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode {
+            background-color: #0f0f1e;
+            color: #e0e0e0;
+            --bg-light: #1a1a2e;
+            --text-light: #b0b0b0;
+            --border-color: #2a2a3e;
+            --bg-white: #16213e;
+        }
+
+        /* ============ УТИЛИТЫ ============ */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .section {
+            padding: 80px 20px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        /* ============ АНИМАЦИИ ============ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 217, 255, 0.5);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .fade-in-left {
+            opacity: 0;
+            animation: fadeInLeft 0.6s ease-out forwards;
+        }
+
+        .fade-in-right {
+            opacity: 0;
+            animation: fadeInRight 0.6s ease-out forwards;
+        }
+
+        /* ============ НАВИГАЦИЯ ============ */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        body.dark-mode nav {
+            background: rgba(26, 26, 46, 0.95);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        body.dark-mode .nav-links a {
+            color: #e0e0e0;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .dark-mode-toggle {
+            background: var(--bg-light);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            background: var(--bg-white);
+        }
+
+        .dark-mode-toggle:hover {
+            transform: rotate(20deg);
+        }
+
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .mobile-toggle span {
+            width: 25px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        /* ============ HERO СЕКЦИЯ ============ */
+        .hero {
+            padding-top: 100px;
+            padding-bottom: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 5%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-left {
+            animation: fadeInLeft 0.8s ease-out;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 102, 255, 0.1);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            word-spacing: 0.1em;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .hero-features {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .feature-item::before {
+            content: '✓';
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .clients-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatars {
+            display: flex;
+            margin-right: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: -12px;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        body.dark-mode .avatar {
+            border-color: var(--bg-white);
+        }
+
+        .avatar:nth-child(1) {
+            background: linear-gradient(135deg, #0066ff 0%, #4d9fff 100%);
+        }
+
+        .avatar:nth-child(2) {
+            background: linear-gradient(135deg, #0052cc 0%, #0066ff 100%);
+        }
+
+        .avatar:nth-child(3) {
+            background: linear-gradient(135deg, #00d9ff 0%, #0066ff 100%);
+        }
+
+        .clients-text {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .clients-text strong {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        body.dark-mode .clients-text strong {
+            color: #e0e0e0;
+        }
+
+        .hero-right {
+            position: relative;
+            animation: fadeInRight 0.8s ease-out;
+        }
+
+        .hero-image {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+        }
+
+        .hero-image::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 40px;
+            opacity: 0.3;
+            filter: blur(30px);
+            z-index: -1;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 40px;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid rgba(0, 102, 255, 0.1);
+        }
+
+        .floating-card {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(0, 102, 255, 0.1);
+            animation: float 3s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        body.dark-mode .floating-card {
+            background: var(--bg-white);
+        }
+
+        .floating-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .floating-card-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* ============ БЕГУЩАЯ СТРОКА ============ */
+        .marquee-section {
+            background: var(--bg-light);
+            padding: 40px 0;
+            overflow: hidden;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .marquee-section {
+            background: var(--bg-white);
+            opacity: 0.98;
+        }
+
+        .marquee {
+            display: flex;
+            gap: 60px;
+            animation: slideRight 30s linear infinite;
+            width: fit-content;
+        }
+
+        .marquee:hover {
+            animation-play-state: paused;
+        }
+
+        .marquee-item {
+            white-space: nowrap;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .marquee-item::before {
+            content: '•';
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        /* ============ ПРЕИМУЩЕСТВА ============ */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .feature-card:nth-child(4) { animation-delay: 0.4s; }
+        .feature-card:nth-child(5) { animation-delay: 0.5s; }
+        .feature-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-card:hover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 0 0 20px 20px;
+        }
+
+        .feature-card {
+            position: relative;
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ============ МЕТРИКИ ============ */
+        .metrics-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 80px 20px;
+            border-radius: 40px;
+            margin: 80px 0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+
+        .metric {
+            animation: fadeInUp 0.8s ease-out backwards;
+        }
+
+        .metric:nth-child(1) { animation-delay: 0.1s; }
+        .metric:nth-child(2) { animation-delay: 0.2s; }
+        .metric:nth-child(3) { animation-delay: 0.3s; }
+        .metric:nth-child(4) { animation-delay: 0.4s; }
+
+        .metric-value {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* ============ КАК ЭТО РАБОТАЕТ ============ */
+        .steps-section {
+            background: var(--bg-white);
+            padding: 80px 20px;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            position: relative;
+            margin-top: 60px;
+        }
+
+        .steps-container::before {
+            content: '';
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), transparent, var(--primary));
+            opacity: 0.3;
+        }
+
+        .step {
+            position: relative;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .step:nth-child(1) { animation-delay: 0.1s; }
+        .step:nth-child(2) { animation-delay: 0.2s; }
+        .step:nth-child(3) { animation-delay: 0.3s; }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step h3 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ============ ОТЗЫВЫ ============ */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .review-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .review-card:nth-child(1) { animation-delay: 0.1s; }
+        .review-card:nth-child(2) { animation-delay: 0.2s; }
+        .review-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .quote-icon {
+            font-size: 48px;
+            color: var(--primary);
+            opacity: 0.3;
+            margin-bottom: 12px;
+        }
+
+        .review-text {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        body.dark-mode .review-text {
+            color: #e0e0e0;
+        }
+
+        .review-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .author-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .author-info h4 {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .author-info p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .stars {
+            color: #ffc107;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        /* ============ ТАРИФЫ ============ */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .pricing-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            background: var(--border-color);
+            border: none;
+            border-radius: 20px;
+            padding: 4px;
+            display: flex;
+            gap: 0;
+            cursor: pointer;
+        }
+
+        .toggle-option {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .toggle-option.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .discount-badge {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .pricing-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid var(--border-color);
+            position: relative;
+            animation: fadeInUp 0.6s ease-out backwards;
+            transition: var(--transition);
+        }
+
+        .pricing-card:nth-child(1) { animation-delay: 0.1s; }
+        .pricing-card:nth-child(2) { animation-delay: 0.2s; }
+        .pricing-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .pricing-card.featured {
+            border: 2px solid var(--primary);
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 217, 255, 0.05) 100%);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.featured::before {
+            content: 'ПОПУЛЯРНЫЙ';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pricing-card h3 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .pricing-price {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pricing-period {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .pricing-features li {
+            padding: 10px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--text-light);
+        }
+
+        .pricing-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* ============ FAQ ============ */
+        .faq-container {
+            max-width: 700px;
+            margin: 60px auto 0;
+        }
+
+        .faq-item {
+            background: var(--bg-white);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .faq-item:nth-child(1) { animation-delay: 0.1s; }
+        .faq-item:nth-child(2) { animation-delay: 0.2s; }
+        .faq-item:nth-child(3) { animation-delay: 0.3s; }
+        .faq-item:nth-child(4) { animation-delay: 0.4s; }
+        .faq-item:nth-child(5) { animation-delay: 0.5s; }
+
+        .faq-question {
+            background: var(--bg-white);
+            border: none;
+            width: 100%;
+            padding: 20px;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .faq-question {
+            background: var(--bg-white);
+        }
+
+        .faq-question:hover {
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .faq-arrow {
+            color: var(--primary);
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .faq-item.open .faq-arrow {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            background: rgba(0, 102, 255, 0.02);
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 200px;
+            padding: 20px;
+        }
+
+        /* ============ CTA СЕКЦИЯ ============ */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 80px 20px;
+            border-radius: 40px;
+            text-align: center;
+            margin: 80px 0;
+        }
+
+        .cta-section h2 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 18px;
+            margin-bottom: 40px;
+            opacity: 0.95;
+        }
+
+        .cta-form {
+            display: flex;
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .cta-form input {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .cta-form input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .cta-form button {
+            padding: 14px 28px;
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .cta-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ============ ФУТЕР ============ */
+        footer {
+            background: var(--bg-light);
+            padding: 60px 20px 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        body.dark-mode footer {
+            background: var(--bg-white);
+            opacity: 0.98;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h4 {
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 8px;
+        }
+
+        .footer-column ul li a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--primary);
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 102, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-icon:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* ============ БЛОК ГОЛОСОВАНИЯ ============ */
+        .voting-section {
+            background: var(--bg-white);
+            padding: 60px 20px;
+        }
+
+        .voting-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .poll-card {
+            background: var(--bg-white);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .poll-question {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text-dark);
+        }
+
+        .poll-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-light);
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 16px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .results {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-item {
+            margin-bottom: 24px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .result-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            width: 0;
+            animation: slideRight 1s ease-out forwards;
+        }
+
+        .admin-section {
+            background: rgba(0, 102, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-toggle {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .admin-toggle:hover {
+            color: var(--primary-dark);
+        }
+
+        .admin-controls {
+            display: none;
+            margin-top: 16px;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .admin-controls.show {
+            display: flex;
+        }
+
+        .admin-controls input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .admin-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .admin-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .admin-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .admin-btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .admin-btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .admin-btn-danger:hover {
+            background: #ff3838;
+        }
+
+        /* ============ АДАПТИВ ============ */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero::before,
+            .hero::after {
+                width: 250px;
+                height: 250px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .metric-value {
+                font-size: 32px;
+            }
+
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+
+            .cta-form {
+                flex-direction: column;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .steps-container::before {
+                display: none;
+            }
+
+            .clients-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .poll-card {
+                padding: 24px;
+            }
+
+            .poll-question {
+                font-size: 18px;
+            }
+        }
+
+        /* ============ SCROLL ANIMATION ============ */
+        .scroll-animate {
+            opacity: 0;
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .scroll-animate.in-view {
+            opacity: 1;
+        }
+
+        .scroll-animate.in-view.fade-in-up {
+            transform: translateY(0);
+        }
+
+        .scroll-animate.fade-in-up {
+            transform: translateY(30px);
+        }
+
+        /* ============ ДОПОЛНИТЕЛЬНЫЕ ФИЧИ ============ */
+        
+        /* QR CODE ГЕНЕРАТОР */
+        .qr-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            margin: 0 auto 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .qr-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 8px;
+        }
+
+        /* ТАЙМЕР ГОЛОСОВАНИЯ */
+        .timer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            color: #ff4757;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .timer-badge::before {
+            content: '⏱️';
+            font-size: 14px;
+        }
+
+        /* СТАТИСТИКА */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* ПОДЕЛИТЬСЯ */
+        .share-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .share-btn {
+            padding: 8px 12px;
+            background: rgba(0, 102, 255, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .share-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ЭКСПОРТ */
+        .export-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .export-btn {
+            padding: 8px 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* ЖИВЫЕ УВЕДОМЛЕНИЯ */
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* РЕЙТИНГ */
+        .rating-section {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(0, 102, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .rating-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .rating-star {
+            font-size: 20px;
+            color: #ddd;
+            transition: var(--transition);
+        }
+
+        .rating-star:hover,
+        .rating-star.active {
+            color: #ffc107;
+            transform: scale(1.1);
+        }
+
+        /* ИСТОРИЯ */
+        .poll-history {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .history-item {
+            background: var(--bg-white);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .history-item {
+            background: var(--bg-white);
+        }
+
+        .history-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .history-votes {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        /* ДИАГРАММА */
+        .chart-container {
+            margin-top: 24px;
+            padding: 20px;
+            background: rgba(0, 102, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--primary) 0deg,
+                var(--primary) 126deg,
+                var(--accent) 126deg,
+                var(--accent) 216deg,
+                #4caf50 216deg,
+                #4caf50 360deg
+            );
+            box-shadow: var(--shadow-md);
+        }
+
+        /* СЕРТИФИКАТ */
+        .certificate-btn {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            margin-top: 12px;
+            transition: var(--transition);
+        }
+
+        .certificate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* СЕРТИФИКАТ МОДАЛ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffe6cc 100%);
+            border: 3px solid #ffc107;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .certificate::before {
+            content: '⭐';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+        }
+
+        .certificate h2 {
+            color: #ffc107;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .certificate-content {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .certificate-button {
+            padding: 10px 20px;
+            background: #ffc107;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+        }
+
+        .certificate-button:hover {
+            background: #ff9800;
+        }
+
+        /* ПРОГРЕСС БАР ЗАГРУЗКИ */
+        .progress-container {
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0;
+            animation: slideRight 1s ease-out forwards;
+        }
+
+        /* КОММЕНТАРИИ */
+        .comments-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 12px;
+            background: var(--bg-white);
+        }
+
+        body.dark-mode .comment-input {
+            background: var(--bg-white);
+            color: var(--text-dark);
+        }
+
+        .comment-submit {
+            padding: 10px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .comment-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .comment {
+            background: var(--bg-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            border-left: 3px solid var(--primary);
+        }
+
+        body.dark-mode .comment {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 6px;
+        }
+
+        /* ЗАГРУЗКА ФАЙЛА */
+        .upload-section {
+            margin-top: 20px;
+            padding: 16px;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary);
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .upload-input {
+            display: none;
+        }
+
+        /* ПОЗИЦИЯ ПОЛЬЗОВАТЕЛЯ НА КАРТЕ */
+        .location-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .location-badge::before {
+            content: '📍';
+        }
+    </style>
+</head>
+<body>
+    <!-- НАВИГАЦИЯ -->
+    <nav>
+        <div class="container">
+            <div class="logo">🗳️ Добуш Берүүчү</div>
+            <ul class="nav-links">
+                <li><a href="#features">Преимущества</a></li>
+                <li><a href="#how-it-works">Как это работает</a></li>
+                <li><a href="#pricing">Тарифы</a></li>
+                <li><a href="#voting">Голосование</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+            <button class="dark-mode-toggle" title="Переключить тему">🌙</button>
+            <button class="mobile-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO СЕКЦИЯ -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-left">
+                    <div class="badge">🚀 Новое поколение голосований</div>
+                    <h1>
+                        Безопасное и <span class="highlight">прозрачное голосование</span> для всех
+                    </h1>
+                    <p class="hero-subtitle">
+                        Создавайте опросы, собирайте мнения и принимайте решения на основе данных с помощью нашей передовой платформы
+                    </p>
+                    <div class="hero-features">
+                        <div class="feature-item">Защита данных и конфиденциальность</div>
+                        <div class="feature-item">Моментальные результаты в реальном времени</div>
+                        <div class="feature-item">Поддержка неограниченного количества голосов</div>
+                    </div>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary">
+                            Начать голосование →
+                        </button>
+                        <button class="btn btn-secondary">
+                            Узнать больше
+                        </button>
+                    </div>
+                    <div class="clients-info">
+                        <div class="avatars">
+                            <div class="avatar">КМ</div>
+                            <div class="avatar">АТ</div>
+                            <div class="avatar">ИД</div>
+                        </div>
+                        <div class="clients-text">
+                            <strong>1200+</strong> довольных клиентов доверяют нам
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-right">
+                    <div class="hero-image">
+                        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#0066ff;stop-opacity:0.1" />
+                                    <stop offset="100%" style="stop-color:#00d9ff;stop-opacity:0.1" />
+                                </linearGradient>
+                            </defs>
+                            <rect width="400" height="400" fill="url(#bg-gradient)" rx="40"/>
+                            <!-- Человек/персонаж -->
+                            <circle cx="200" cy="100" r="30" fill="#0066ff" opacity="0.8"/>
+                            <path d="M 200 140 Q 170 180 170 240 L 170 280 Q 170 300 180 300 L 220 300 L 220 240 Q 220 200 200 180" fill="#0066ff" opacity="0.7"/>
+                            <path d="M 200 160 L 140 200 L 140 280 Q 140 300 150 300 L 170 300 L 170 240" fill="#4d9fff" opacity="0.6"/>
+                            <path d="M 200 160 L 260 200 L 260 280 Q 260 300 250 300 L 230 300 L 230 240" fill="#4d9fff" opacity="0.6"/>
+                            <!-- Галочка (символ голосования) -->
+                            <path d="M 280 80 L 310 110 L 340 60" stroke="#00d9ff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                            <!-- Декоративные элементы -->
+                            <circle cx="80" cy="120" r="15" fill="#0066ff" opacity="0.3"/>
+                            <circle cx="320" cy="320" r="20" fill="#00d9ff" opacity="0.2"/>
+                            <rect x="50" y="280" width="30" height="80" fill="#0066ff" opacity="0.15" rx="5"/>
+                            <rect x="320" y="180" width="25" height="70" fill="#00d9ff" opacity="0.15" rx="5"/>
+                        </svg>
+                    </div>
+                    <div class="floating-card">
+                        <div class="floating-card-value">98%</div>
+                        <div class="floating-card-label">Удовлетворённость</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЕГУЩАЯ СТРОКА -->
+    <section class="marquee-section">
+        <div class="marquee">
+            <span class="marquee-item">Правительство Кыргызстана</span>
+            <span class="marquee-item">АО Университет Манаса</span>
+            <span class="marquee-item">ОО Гражданское общество</span>
+            <span class="marquee-item">ТОО Медиа центр</span>
+            <span class="marquee-item">АО Технопарк</span>
+            <span class="marquee-item">Правительство Кыргызстана</span>
+            <span class="marquee-item">АО Университет Манаса</span>
+            <span class="marquee-item">ОО Гражданское общество</span>
+        </div>
+    </section>
+
+    <!-- ПРЕИМУЩЕСТВА -->
+    <section class="section" id="features">
+        <div class="container">
+            <h2 class="section-title">Почему выбирают нас</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Максимальная безопасность</h3>
+                    <p>Все данные защищены с использованием новейших технологий шифрования и соответствуют международным стандартам</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Мгновенные результаты</h3>
+                    <p>Результаты обновляются в режиме реального времени, предоставляя полную прозрачность процесса голосования</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Полная адаптивность</h3>
+                    <p>Идеально работает на всех устройствах: компьютерах, планшетах и смартфонах</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Неограниченные участники</h3>
+                    <p>Поддержка любого количества одновременных пользователей без потери производительности</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Аналитика и отчёты</h3>
+                    <p>Подробная статистика, графики и экспорт результатов в различные форматы</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Глобальная масштабируемость</h3>
+                    <p>Платформа работает по всему миру с поддержкой множества языков и часовых поясов</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- МЕТРИКИ -->
+    <div class="container">
+        <div class="metrics-section">
+            <div class="metrics-grid">
+                <div class="metric">
+                    <div class="metric-value" data-count="50000">0</div>
+                    <div class="metric-label">Проведено голосований</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" data-count="2500000">0</div>
+                    <div class="metric-label">Всего голосов отдано</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" data-count="48">0</div>
+                    <div class="metric-label">Стран использует сервис</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" data-count="99.99">0</div>
+                    <div class="metric-label">% Доступность платформы</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- КАК ЭТО РАБОТАЕТ -->
+    <section class="section" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">Как это работает</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Создайте вопрос</h3>
+                    <p>Сформулируйте интересующий вас вопрос и добавьте несколько вариантов ответов для голосования</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Пригласите участников</h3>
+                    <p>Поделитесь ссылкой на голосование с нужной аудиторией через электронную почту, соцсети или QR-код</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Собирайте результаты</h3>
+                    <p>Следите за результатами в реальном времени и анализируйте данные с помощью встроенной аналитики</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЛОК ГОЛОСОВАНИЯ -->
+    <section class="section voting-section" id="voting">
+        <div class="container">
+            <h2 class="section-title">Попробуйте голосовать прямо сейчас</h2>
+            <div class="voting-container">
+                <div class="poll-card">
+                    <div id="pollForm">
+                        <div class="poll-question" id="pollQuestion">Какой формат голосования вам нравится больше?</div>
+                        <div class="poll-options" id="pollOptions">
+                            <label class="option">
+                                <input type="radio" name="option" value="Интернет">
+                                <label style="margin: 0;">Интернет голосование</label>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="option" value="Очное">
+                                <label style="margin: 0;">Очное голосование</label>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="option" value="Смешанное">
+                                <label style="margin: 0;">Смешанный формат</label>
+                            </label>
+                        </div>
+                        <button class="btn btn-primary" id="voteBtn" style="width: 100%;">Добуш берүү</button>
+                    </div>
+                    <div id="pollResults" class="results">
+                        <!-- Результаты будут вставлены здесь -->
+                    </div>
+
+                    <!-- ЖИВОЙ ИНДИКАТОР -->
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        Трансляция в реальном времени
+                    </div>
+
+                    <!-- ТАЙМЕР -->
+                    <div id="timerBadge" class="timer-badge" style="display: none;">
+                        До конца голосования: <span id="timerText">05:00</span>
+                    </div>
+
+                    <!-- СТАТИСТИКА -->
+                    <div id="statsGrid" class="stats-grid" style="display: none;">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalVoters">0</div>
+                            <div class="stat-label">Всего участников</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avgTime">0s</div>
+                            <div class="stat-label">Среднее время</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="peakVoters">0</div>
+                            <div class="stat-label">Пик активности</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="liveViewers">0</div>
+                            <div class="stat-label">Смотрят сейчас</div>
+                        </div>
+                    </div>
+
+                    <!-- ДИАГРАММА -->
+                    <div id="chartContainer" class="chart-container" style="display: none;">
+                        <div class="chart-title">📊 Распределение голосов</div>
+                        <div class="pie-chart" id="pieChart"></div>
+                    </div>
+
+                    <!-- QR КОД -->
+                    <div id="qrSection" class="qr-section" style="display: none;">
+                        <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">Поделиться голосованием:</div>
+                        <svg class="qr-code" id="qrCode"></svg>
+                        <div class="qr-label">Отсканируйте QR для доступа</div>
+                    </div>
+
+                    <!-- ПОДЕЛИТЬСЯ -->
+                    <div class="share-buttons">
+                        <button class="share-btn" onclick="copyLink()" title="Копировать ссылку">📋 Копировать</button>
+                        <button class="share-btn" onclick="shareViaWhatsApp()" title="Поделиться">💬 WhatsApp</button>
+                        <button class="share-btn" onclick="shareViaTelegram()" title="Поделиться">✈️ Telegram</button>
+                    </div>
+
+                    <!-- ЭКСПОРТ -->
+                    <div class="export-section">
+                        <button class="export-btn" onclick="exportToCSV()">📥 Скачать CSV</button>
+                        <button class="export-btn" onclick="downloadCertificate()" style="margin-left: 8px;">🎖️ Сертификат</button>
+                    </div>
+
+                    <!-- РЕЙТИНГ -->
+                    <div class="rating-section">
+                        <div class="rating-header">
+                            <span>Оцените опрос:</span>
+                            <span id="ratingValue">0 / 5</span>
+                        </div>
+                        <div class="rating-stars" id="ratingStars">
+                            <span class="rating-star" onclick="setRating(1)">★</span>
+                            <span class="rating-star" onclick="setRating(2)">★</span>
+                            <span class="rating-star" onclick="setRating(3)">★</span>
+                            <span class="rating-star" onclick="setRating(4)">★</span>
+                            <span class="rating-star" onclick="setRating(5)">★</span>
+                        </div>
+                    </div>
+
+                    <!-- КОММЕНТАРИИ -->
+                    <div class="comments-section">
+                        <div style="font-weight: 600; margin-bottom: 12px;">💬 Комментарии</div>
+                        <div class="comment-form">
+                            <input type="text" class="comment-input" id="commentInput" placeholder="Ваш комментарий...">
+                            <button class="comment-submit" onclick="addComment()">Отправить</button>
+                        </div>
+                        <div class="comments-list" id="commentsList"></div>
+                    </div>
+
+                    <div class="admin-section">
+                        <button class="admin-toggle" onclick="toggleAdmin()">⚙️ Admin Panel</button>
+                        <div class="admin-controls" id="adminControls">
+                            <input type="text" id="newQuestion" placeholder="Новый вопрос" />
+                            <input type="text" id="newOptions" placeholder="Варианты через запятую" />
+                            <div class="admin-buttons">
+                                <button class="admin-btn admin-btn-primary" onclick="updatePoll()">Обновить вопрос</button>
+                                <button class="admin-btn admin-btn-danger" onclick="resetPoll()">Сбросить результаты</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ОТЗЫВЫ -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Что говорят наши пользователи</h2>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="quote-icon">"</div>
+                    <p class="review-text">Отличная платформа! Простая в использовании и очень надёжная. Провели несколько голосований и всё работало без сбоев. Рекомендуем!</p>
+                    <div class="review-author">
+                        <div class="author-avatar">АИ</div>
+                        <div class="author-info">
+                            <h4>Айнура Исмаилова</h4>
+                            <p>Общественная организация</p>
+                        </div>
+                    </div>
+                    <div class="stars">★★★★★</div>
+                </div>
+                <div class="review-card">
+                    <div class="quote-icon">"</div>
+                    <p class="review-text">Использовали для университетского опроса. Студенты оценили удобство. Результаты получили мгновенно. Спасибо за отличный сервис!</p>
+                    <div class="review-author">
+                        <div class="author-avatar">МА</div>
+                        <div class="author-info">
+                            <h4>Марат Асанов</h4>
+                            <p>АО Университет Манаса</p>
+                        </div>
+                    </div>
+                    <div class="stars">★★★★★</div>
+                </div>
+                <div class="review-card">
+                    <div class="quote-icon">"</div>
+                    <p class="review-text">Сервис превосходит все ожидания. Хорошая поддержка, быстрая работа, понятный интерфейс. Проводим голосования каждый день!</p>
+                    <div class="review-author">
+                        <div class="author-avatar">ЕР</div>
+                        <div class="author-info">
+                            <h4>Елена Романова</h4>
+                            <p>Медиа компания</p>
+                        </div>
+                    </div>
+                    <div class="stars">★★★★★</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ТАРИФЫ -->
+    <section class="section" id="pricing">
+        <div class="container">
+            <h2 class="section-title">Выберите подходящий тариф</h2>
+            <div class="pricing-toggle">
+                <div class="toggle-switch">
+                    <button class="toggle-option active" data-period="month">Месячный</button>
+                    <button class="toggle-option" data-period="year">
+                        Годовой
+                        <span class="discount-badge">-20%</span>
+                    </button>
+                </div>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Стартер</h3>
+                    <div class="pricing-price" id="price-starter">999</div>
+                    <div class="pricing-period">в месяц</div>
+                    <ul class="pricing-features">
+                        <li>До 10 голосований</li>
+                        <li>До 1000 участников</li>
+                        <li>Основная аналитика</li>
+                        <li>Email поддержка</li>
+                    </ul>
+                    <button class="btn btn-secondary" style="width: 100%;">Начать</button>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>Профессионал</h3>
+                    <div class="pricing-price" id="price-pro">2999</div>
+                    <div class="pricing-period">в месяц</div>
+                    <ul class="pricing-features">
+                        <li>Неограниченные голосования</li>
+                        <li>До 100 000 участников</li>
+                        <li>Расширенная аналитика</li>
+                        <li>Приоритетная поддержка</li>
+                        <li>API доступ</li>
+                    </ul>
+                    <button class="btn btn-primary" style="width: 100%;">Выбрать план</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Корпоративный</h3>
+                    <div class="pricing-price">Запрос</div>
+                    <div class="pricing-period">индивидуальные условия</div>
+                    <ul class="pricing-features">
+                        <li>Полная кастомизация</li>
+                        <li>Неограниченные участники</li>
+                        <li>White Label решение</li>
+                        <li>Выделенный менеджер</li>
+                        <li>24/7 техподдержка</li>
+                    </ul>
+                    <button class="btn btn-secondary" style="width: 100%;">Связаться с нами</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Часто задаваемые вопросы</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Насколько безопасна платформа?</span>
+                        <span class="faq-arrow">▼</span>
+                    </button>
+                    <div class="faq-answer">Наша платформа использует современное шифрование SSL/TLS, регулярно проводит аудиты безопасности и соответствует международным стандартам GDPR и ISO 27001. Все данные пользователей защищены на максимальном уровне.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Как долго хранятся результаты голосований?</span>
+                        <span class="faq-arrow">▼</span>
+                    </button>
+                    <div class="faq-answer">Результаты хранятся бесконечно долго в вашем личном кабинете. Вы можете экспортировать их в любой момент или удалить, если необходимо. Мы рекомендуем делать резервные копии критических данных.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Можно ли изменить вопрос после начала голосования?</span>
+                        <span class="faq-arrow">▼</span>
+                    </button>
+                    <div class="faq-answer">Да, вы можете редактировать вопрос, но уже полученные голосы будут сохранены. Рекомендуется тщательно проверить формулировку перед публикацией. Сброс результатов доступен в административной панели.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Какие языки поддерживаются?</span>
+                        <span class="faq-arrow">▼</span>
+                    </button>
+                    <div class="faq-answer">На данный момент платформа полностью локализована на русском и кыргызском языках. Поддержка дополнительных языков находится в разработке. Вы можете вводить вопросы на любом языке.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Есть ли интеграция с другими сервисами?</span>
+                        <span class="faq-arrow">▼</span>
+                    </button>
+                    <div class="faq-answer">Да, мы предоставляем REST API для интеграции с другими системами. На тарифе "Профессионал" и выше доступны расширенные API возможности. Контактируйте с нашей техподдержкой для подробной информации.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA СЕКЦИЯ -->
+    <div class="container">
+        <section class="cta-section">
+            <h2>Готовы начать голосовать?</h2>
+            <p>Присоединяйтесь к тысячам организаций, которые доверяют нам</p>
+            <form class="cta-form" onsubmit="handleEmailSubmit(event)">
+                <input type="email" placeholder="Введите ваш email" required />
+                <button type="submit" class="btn btn-primary">Начать</button>
+            </form>
+        </section>
+    </div>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>О платформе</h4>
+                    <p>Добуш Берүүчү - современное решение для справедливого и прозрачного голосования. Доверяют нам тысячи организаций по всему миру.</p>
+                    <div class="footer-socials">
+                        <a href="#" class="social-icon">f</a>
+                        <a href="#" class="social-icon">t</a>
+                        <a href="#" class="social-icon">in</a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4>Продукт</h4>
+                    <ul>
+                        <li><a href="#features">Преимущества</a></li>
+                        <li><a href="#pricing">Тарифы</a></li>
+                        <li><a href="#how-it-works">Как это работает</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Компания</h4>
+                    <ul>
+                        <li><a href="#">О нас</a></li>
+                        <li><a href="#">Блог</a></li>
+                        <li><a href="#">Карьера</a></li>
+                        <li><a href="#">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Юридическое</h4>
+                    <ul>
+                        <li><a href="#">Политика конфиденциальности</a></li>
+                        <li><a href="#">Условия использования</a></li>
+                        <li><a href="#">Cookies</a></li>
+                        <li><a href="#">Лицензия</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Добуш Берүүчү. Все права защищены. Создано с ❤️ для свободного голосования.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ============ ИНИЦИАЛИЗАЦИЯ ============
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            initScrollAnimations();
+            initFAQ();
+            initPricing();
+            initPolling();
+            initMetrics();
+            setupScrollObserver();
+        });
+
+        // ============ ТЁМНАЯ ТЕМА ============
+        function initDarkMode() {
+            const toggle = document.querySelector('.dark-mode-toggle');
+            const savedMode = localStorage.getItem('darkMode');
+            
+            if (savedMode === 'enabled') {
+                document.body.classList.add('dark-mode');
+                toggle.textContent = '☀️';
+            }
+
+            toggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+                toggle.textContent = isDark ? '☀️' : '🌙';
+            });
+        }
+
+        // ============ АНИМАЦИИ ПРИ СКРОЛЛЕ ============
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in, .feature-card, .review-card, .pricing-card, .faq-item, .step, .metric').forEach(el => {
+                el.classList.add('scroll-animate', 'fade-in-up');
+                observer.observe(el);
+            });
+        }
+
+        // ============ FAQ ============
+        function initFAQ() {
+            document.querySelectorAll('.faq-question').forEach(question => {
+                question.addEventListener('click', () => {
+                    const item = question.parentElement;
+                    const allItems = document.querySelectorAll('.faq-item');
+                    
+                    allItems.forEach(el => {
+                        if (el !== item) el.classList.remove('open');
+                    });
+                    
+                    item.classList.toggle('open');
+                });
+            });
+        }
+
+        // ============ ТАРИФЫ ============
+        function initPricing() {
+            document.querySelectorAll('.toggle-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.toggle-option').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const period = btn.dataset.period;
+                    const starterPrice = document.getElementById('price-starter');
+                    const proPrice = document.getElementById('price-pro');
+                    
+                    if (period === 'year') {
+                        starterPrice.textContent = '9990';
+                        proPrice.textContent = '29990';
+                    } else {
+                        starterPrice.textContent = '999';
+                        proPrice.textContent = '2999';
+                    }
+                });
+            });
+        }
+
+        // ============ ГОЛОСОВАНИЕ ============
+        function initPolling() {
+            const voteBtn = document.getElementById('voteBtn');
+            const pollOptions = document.getElementById('pollOptions');
+            
+            // Загрузить данные с localStorage
+            loadPollData();
+            
+            voteBtn.addEventListener('click', submitVote);
+            
+            // Инициализировать новые фичи
+            generateQRCode();
+            updateStats();
+            updateChartData();
+            loadComments();
+            
+            // Обновлять статистику каждые 3 секунды
+            setInterval(updateStats, 3000);
+            setInterval(() => {
+                document.getElementById('liveViewers').textContent = Math.floor(Math.random() * 50) + 5;
+            }, 2000);
+        }
+
+        function loadPollData() {
+            const pollData = JSON.parse(localStorage.getItem('pollData')) || {
+                question: 'Какой формат голосования вам нравится больше?',
+                options: ['Интернет', 'Очное', 'Смешанное'],
+                votes: { 'Интернет': 0, 'Очное': 0, 'Смешанное': 0 }
+            };
+            
+            window.currentPoll = pollData;
+            updatePollDisplay();
+        }
+
+        function updatePollDisplay() {
+            const question = document.getElementById('pollQuestion');
+            const optionsContainer = document.getElementById('pollOptions');
+            
+            question.textContent = window.currentPoll.question;
+            
+            optionsContainer.innerHTML = window.currentPoll.options.map(option => `
+                <label class="option">
+                    <input type="radio" name="option" value="${option}">
+                    <label style="margin: 0;">${option}</label>
+                </label>
+            `).join('');
+            
+            // Проверить, голосовал ли уже пользователь
+            const hasVoted = localStorage.getItem('hasVoted');
+            if (hasVoted) {
+                showResults();
+            } else {
+                document.getElementById('pollForm').style.display = 'block';
+                document.getElementById('pollResults').style.display = 'none';
+            }
+        }
+
+        function submitVote() {
+            const selected = document.querySelector('input[name="option"]:checked');
+            
+            if (!selected) {
+                alert('Пожалуйста, выберите вариант ответа');
+                return;
+            }
+            
+            const vote = selected.value;
+            window.currentPoll.votes[vote] = (window.currentPoll.votes[vote] || 0) + 1;
+            
+            localStorage.setItem('pollData', JSON.stringify(window.currentPoll));
+            localStorage.setItem('hasVoted', 'true');
+            localStorage.setItem('userVote', vote);
+            
+            showResults();
+        }
+
+        function showResults() {
+            document.getElementById('pollForm').style.display = 'none';
+            document.getElementById('pollResults').classList.add('show');
+            
+            const totalVotes = Object.values(window.currentPoll.votes).reduce((a, b) => a + b, 0);
+            
+            let resultsHTML = '';
+            window.currentPoll.options.forEach(option => {
+                const votes = window.currentPoll.votes[option] || 0;
+                const percentage = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(1) : 0;
+                
+                resultsHTML += `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <span>${option}</span>
+                            <span>${percentage}%</span>
+                        </div>
+                        <div class="result-bar">
+                            <div class="result-fill" style="animation-delay: 0.2s; width: ${percentage}%;"></div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">${votes} голос${votes % 10 === 1 && votes % 100 !== 11 ? '' : 'ов'}</div>
+                    </div>
+                `;
+            });
+            
+            resultsHTML += `
+                <div style="text-align: center; margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--border-color);">
+                    <p style="color: var(--text-light); margin-bottom: 16px;">Всего голосов: <strong>${totalVotes}</strong></p>
+                    <button class="btn btn-secondary" onclick="resetUserVote()" style="width: 100%;">Изменить ответ</button>
+                </div>
+            `;
+            
+            document.getElementById('pollResults').innerHTML = resultsHTML;
+        }
+
+        function resetUserVote() {
+            localStorage.removeItem('hasVoted');
+            localStorage.removeItem('userVote');
+            document.getElementById('pollForm').style.display = 'block';
+            document.getElementById('pollResults').classList.remove('show');
+        }
+
+        function updatePoll() {
+            const newQuestion = document.getElementById('newQuestion').value;
+            const newOptionsStr = document.getElementById('newOptions').value;
+            
+            if (!newQuestion || !newOptionsStr) {
+                alert('Заполните все поля');
+                return;
+            }
+            
+            const newOptions = newOptionsStr.split(',').map(opt => opt.trim());
+            
+            window.currentPoll.question = newQuestion;
+            window.currentPoll.options = newOptions;
+            window.currentPoll.votes = {};
+            
+            newOptions.forEach(opt => {
+                window.currentPoll.votes[opt] = 0;
+            });
+            
+            localStorage.setItem('pollData', JSON.stringify(window.currentPoll));
+            localStorage.removeItem('hasVoted');
+            
+            updatePollDisplay();
+            
+            document.getElementById('newQuestion').value = '';
+            document.getElementById('newOptions').value = '';
+            
+            alert('Вопрос обновлён и результаты сброшены!');
+        }
+
+        function resetPoll() {
+            if (!confirm('Вы уверены? Это удалит все результаты голосования!')) return;
+            
+            window.currentPoll.options.forEach(opt => {
+                window.currentPoll.votes[opt] = 0;
+            });
+            
+            localStorage.setItem('pollData', JSON.stringify(window.currentPoll));
+            localStorage.removeItem('hasVoted');
+            
+            updatePollDisplay();
+            alert('Результаты очищены!');
+        }
+
+        function toggleAdmin() {
+            const controls = document.getElementById('adminControls');
+            controls.classList.toggle('show');
+        }
+
+        // ============ МЕТРИКИ ============
+        function initMetrics() {
+            const observerOptions = {
+                threshold: 0.5
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.dataset.counted) {
+                        countUp(entry.target);
+                        entry.target.dataset.counted = 'true';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.metric-value').forEach(metric => {
+                observer.observe(metric);
+            });
+        }
+
+        function countUp(element) {
+            const target = parseInt(element.dataset.count);
+            const duration = 2000;
+            const steps = 60;
+            const stepValue = target / steps;
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += stepValue;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current).toLocaleString('ru-RU');
+            }, duration / steps);
+        }
+
+        // ============ ОБЩИЕ ФУНКЦИИ ============
+        function handleEmailSubmit(e) {
+            e.preventDefault();
+            const email = e.target.querySelector('input[type="email"]').value;
+            alert(`Спасибо! На ${email} отправлена инструкция для регистрации.`);
+            e.target.reset();
+        }
+
+        function setupScrollObserver() {
+            const sections = document.querySelectorAll('section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeInUp 0.6s ease-out';
+                    }
+                });
+            });
+            
+            sections.forEach(section => observer.observe(section));
+        }
+
+        // ============ ПЛАВНАЯ ПРОКРУТКА ============
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+
+        // ============ НОВЫЕ ФИЧИ ============
+
+        // ТАЙМЕР ОБРАТНОГО ОТСЧЁТА
+        function startTimer() {
+            let timeLeft = 300; // 5 минут
+            const timerBadge = document.getElementById('timerBadge');
+            timerBadge.style.display = 'inline-flex';
+            
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('timerText').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Голосование завершено!');
+                    timerBadge.style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        // СТАТИСТИКА
+        function updateStats() {
+            const totalVotes = Object.values(window.currentPoll.votes).reduce((a, b) => a + b, 0);
+            document.getElementById('totalVoters').textContent = totalVotes;
+            document.getElementById('avgTime').textContent = Math.floor(Math.random() * 30 + 5) + 's';
+            document.getElementById('peakVoters').textContent = Math.floor(totalVotes * 0.7);
+        }
+
+        // ДИАГРАММА (PIE CHART)
+        function updateChartData() {
+            const totalVotes = Object.values(window.currentPoll.votes).reduce((a, b) => a + b, 0);
+            if (totalVotes === 0) return;
+            
+            const votes = Object.values(window.currentPoll.votes);
+            const colors = ['var(--primary)', 'var(--accent)', '#4caf50'];
+            
+            let conic = '';
+            let currentDeg = 0;
+            
+            votes.forEach((vote, index) => {
+                const percentage = (vote / totalVotes) * 360;
+                const nextDeg = currentDeg + percentage;
+                conic += `${colors[index]} ${currentDeg}deg, ${colors[index]} ${nextDeg}deg, `;
+                currentDeg = nextDeg;
+            });
+            
+            conic = conic.slice(0, -2);
+            const pie = document.getElementById('pieChart');
+            if (pie) {
+                pie.style.background = `conic-gradient(${conic})`;
+            }
+        }
+
+        // QR КОД
+        function generateQRCode() {
+            const qrSection = document.getElementById('qrSection');
+            const qrCode = document.getElementById('qrCode');
+            
+            if (!qrCode) return;
+            
+            // Простой QR код (ASCII версия)
+            const url = window.location.href;
+            qrCode.innerHTML = generateSimpleQR(url);
+            qrSection.style.display = 'block';
+        }
+
+        function generateSimpleQR(text) {
+            // Генерируем простой QR-подобный паттерн
+            const size = 25;
+            let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+            svg += `<rect width="${size}" height="${size}" fill="white"/>`;
+            
+            // Три угла (позиционные маркеры)
+            const drawMarker = (x, y) => {
+                svg += `<rect x="${x}" y="${y}" width="7" height="7" fill="black"/>`;
+                svg += `<rect x="${x+1}" y="${y+1}" width="5" height="5" fill="white"/>`;
+                svg += `<rect x="${x+2}" y="${y+2}" width="3" height="3" fill="black"/>`;
+            };
+            
+            drawMarker(0, 0);
+            drawMarker(size - 7, 0);
+            drawMarker(0, size - 7);
+            
+            // Данные (случайный паттерн для демонстрации)
+            for (let i = 0; i < 100; i++) {
+                const x = Math.floor(Math.random() * (size - 14)) + 7;
+                const y = Math.floor(Math.random() * (size - 14)) + 7;
+                if (Math.random() > 0.5) {
+                    svg += `<rect x="${x}" y="${y}" width="1" height="1" fill="black"/>`;
+                }
+            }
+            
+            svg += `</svg>`;
+            return svg;
+        }
+
+        // КОПИРОВАТЬ ССЫЛКУ
+        function copyLink() {
+            const link = window.location.href;
+            navigator.clipboard.writeText(link);
+            alert('✅ Ссылка скопирована в буфер обмена!');
+        }
+
+        // ПОДЕЛИТЬСЯ В WHATSAPP
+        function shareViaWhatsApp() {
+            const text = `Приглашаю вас голосовать! "${window.currentPoll.question}" ${window.location.href}`;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // ПОДЕЛИТЬСЯ В TELEGRAM
+        function shareViaTelegram() {
+            const text = `Приглашаю вас голосовать! "${window.currentPoll.question}"`;
+            const url = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // ЭКСПОРТ В CSV
+        function exportToCSV() {
+            let csv = 'Вариант,Голосы,Процент\n';
+            const totalVotes = Object.values(window.currentPoll.votes).reduce((a, b) => a + b, 0);
+            
+            window.currentPoll.options.forEach(option => {
+                const votes = window.currentPoll.votes[option] || 0;
+                const percentage = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(1) : 0;
+                csv += `"${option}",${votes},${percentage}%\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `результаты_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+        }
+
+        // СЕРТИФИКАТ
+        function downloadCertificate() {
+            const modal = document.getElementById('certificateModal');
+            if (!modal) {
+                const newModal = document.createElement('div');
+                newModal.id = 'certificateModal';
+                newModal.className = 'modal show';
+                newModal.innerHTML = `
+                    <div class="certificate">
+                        <h2>🏆 Сертификат участника</h2>
+                        <div class="certificate-content">
+                            <p style="font-size: 14px; margin: 15px 0;">Этот документ подтверждает, что</p>
+                            <p style="font-size: 16px; font-weight: bold; margin: 15px 0;">Уважаемый участник</p>
+                            <p style="font-size: 12px; margin: 15px 0;">успешно принял участие в опросе</p>
+                            <p style="font-size: 12px; font-weight: bold; margin: 15px 0;">"${window.currentPoll.question}"</p>
+                            <p style="font-size: 10px; margin: 15px 0;">и внёс свой голос в развитие демократии 🗳️</p>
+                            <p style="font-size: 9px; margin: 15px 0; color: #999;">Выдано: ${new Date().toLocaleDateString('ru-RU')}</p>
+                        </div>
+                        <button class="certificate-button" onclick="printCertificate()">🖨️ Печать</button>
+                        <button class="certificate-button" onclick="document.getElementById('certificateModal').remove()" style="background: #999; margin-left: 8px;">✕ Закрыть</button>
+                    </div>
+                `;
+                document.body.appendChild(newModal);
+            } else {
+                modal.classList.add('show');
+            }
+        }
+
+        function printCertificate() {
+            window.print();
+        }
+
+        // РЕЙТИНГ
+        function setRating(rating) {
+            document.getElementById('ratingValue').textContent = `${rating} / 5`;
+            
+            document.querySelectorAll('#ratingStars .rating-star').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            
+            localStorage.setItem('pollRating', rating);
+            setTimeout(() => {
+                alert(`✅ Спасибо за оценку: ${rating}/5!`);
+            }, 100);
+        }
+
+        // КОММЕНТАРИИ
+        function addComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert('Введите комментарий');
+                return;
+            }
+            
+            const comments = JSON.parse(localStorage.getItem('pollComments')) || [];
+            comments.push({
+                text: text,
+                author: 'Участник #' + Math.floor(Math.random() * 9000 + 1000),
+                time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+            });
+            
+            localStorage.setItem('pollComments', JSON.stringify(comments));
+            input.value = '';
+            
+            loadComments();
+        }
+
+        function loadComments() {
+            const comments = JSON.parse(localStorage.getItem('pollComments')) || [];
+            const list = document.getElementById('commentsList');
+            
+            list.innerHTML = comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-author">${comment.author}</div>
+                    <div>${comment.text}</div>
+                    <div class="comment-time">${comment.time}</div>
+                </div>
+            `).reverse().join('');
+        }
+
+        // ИСТОРИЯ ГОЛОСОВАНИЙ
+        function saveToHistory() {
+            const history = JSON.parse(localStorage.getItem('pollHistory')) || [];
+            history.push({
+                question: window.currentPoll.question,
+                totalVotes: Object.values(window.currentPoll.votes).reduce((a, b) => a + b, 0),
+                date: new Date().toLocaleDateString('ru-RU'),
+                winner: window.currentPoll.options[Object.keys(window.currentPoll.votes).reduce((a, b) => 
+                    (window.currentPoll.votes[a] > window.currentPoll.votes[b]) ? a : b
+                )]
+            });
+            localStorage.setItem('pollHistory', JSON.stringify(history.slice(-20))); // Сохраняем последние 20
+        }
+
+        // Обновим функцию showResults
+        function showResults() {
+            document.getElementById('pollForm').style.display = 'none';
+            document.getElementById('pollResults').classList.add('show');
+            
+            const totalVotes = Object.values(window.currentPoll.votes).reduce((a, b) => a + b, 0);
+            
+            let resultsHTML = '';
+            window.currentPoll.options.forEach(option => {
+                const votes = window.currentPoll.votes[option] || 0;
+                const percentage = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(1) : 0;
+                
+                resultsHTML += `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <span>${option}</span>
+                            <span>${percentage}%</span>
+                        </div>
+                        <div class="result-bar">
+                            <div class="result-fill" style="animation-delay: 0.2s; width: ${percentage}%;"></div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">${votes} голос${votes % 10 === 1 && votes % 100 !== 11 ? '' : 'ов'}</div>
+                    </div>
+                `;
+            });
+            
+            resultsHTML += `
+                <div style="text-align: center; margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--border-color);">
+                    <p style="color: var(--text-light); margin-bottom: 16px;">Всего голосов: <strong>${totalVotes}</strong></p>
+                    <button class="btn btn-secondary" onclick="resetUserVote()" style="width: 100%;">Изменить ответ</button>
+                </div>
+            `;
+            
+            document.getElementById('pollResults').innerHTML = resultsHTML;
+            
+            // Обновляем статистику и диаграмму
+            document.getElementById('statsGrid').style.display = 'grid';
+            document.getElementById('chartContainer').style.display = 'block';
+            updateStats();
+            updateChartData();
+            saveToHistory();
+        }
+    </script>
+</body>
+</html>
